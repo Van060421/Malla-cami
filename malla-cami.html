@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Malla Interactiva - Carrera</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #ffeef5;
+      color: #333;
+      margin: 0;
+      padding: 20px;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #8a3a6b;
+    }
+    .year {
+      margin: 20px 0;
+    }
+    .year h2 {
+      margin-bottom: 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .subject {
+      padding: 10px;
+      border: 2px solid #d48bb6;
+      border-radius: 8px;
+      background-color: rgba(255, 192, 203, 0.7);
+      text-align: center;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .subject.locked {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .subject.approved {
+      background-color: #d48bb6;
+      color: white;
+      text-decoration: line-through;
+    }
+    #contador {
+      text-align: center;
+      font-size: 18px;
+      margin: 15px 0;
+      font-weight: bold;
+    }
+    #reset {
+      display: block;
+      margin: 0 auto;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background-color: #8a3a6b;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #mensaje {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 18px;
+      color: #8a3a6b;
+      font-weight: bold;
+    }
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Malla Interactiva - Carrera</h1>
+  <div id="contador">Aprobadas: 0 / 33</div>
+
+  <div class="year" id="year1">
+    <h2>Primer Año</h2>
+    <div class="grid">
+      <div class="subject" data-year="1">Prácticas preprofesionales 1</div>
+      <div class="subject" data-year="1">Prácticas preprofesionales 2</div>
+      <div class="subject" data-year="1">Matemática</div>
+      <div class="subject" data-year="1">Química General e Inorgánica</div>
+      <div class="subject" data-year="1">Organización de los Seres Vivos</div>
+      <div class="subject" data-year="1">Organización y Equipos de Trabajo</div>
+      <div class="subject" data-year="1">Bioseguridad</div>
+      <div class="subject" data-year="1">Salud Pública</div>
+      <div class="subject" data-year="1">Fisiología Humana</div>
+      <div class="subject" data-year="1">Química Orgánica</div>
+      <div class="subject" data-year="1">Física</div>
+      <div class="subject" data-year="1">Química Básica</div>
+      <div class="subject" data-year="1">Matemática Básica</div>
+    </div>
+  </div>
+
+  <div class="year" id="year2">
+    <h2>Segundo Año</h2>
+    <div class="grid">
+      <div class="subject locked" data-year="2">Prácticas preprofesionales 3</div>
+      <div class="subject locked" data-year="2">Química Analítica</div>
+      <div class="subject locked" data-year="2">Bioestadística</div>
+      <div class="subject locked" data-year="2">Química Biológica</div>
+      <div class="subject locked" data-year="2">Ética</div>
+      <div class="subject locked" data-year="2">Inglés</div>
+      <div class="subject locked" data-year="2">Inmunología</div>
+      <div class="subject locked" data-year="2">Biología Molecular</div>
+      <div class="subject locked" data-year="2">Metodología de la Investigación</div>
+      <div class="subject locked" data-year="2">Higiene y Seguridad en el laboratorio</div>
+      <div class="subject locked" data-year="2">Análisis Instrumental</div>
+      <div class="subject locked" data-year="2">Inglés Técnico</div>
+    </div>
+  </div>
+
+  <div class="year" id="year3">
+    <h2>Tercer Año</h2>
+    <div class="grid">
+      <div class="subject locked" data-year="3">Análisis Clínicos Generales</div>
+      <div class="subject locked" data-year="3">Epidemiología</div>
+      <div class="subject locked" data-year="3">Bioética y Legislación</div>
+      <div class="subject locked" data-year="3">Prácticas preprofesionales 4</div>
+      <div class="subject locked" data-year="3">Aplicaciones Informáticas en el laboratorio</div>
+      <div class="subject locked" data-year="3">Análisis Clínicos Específicos</div>
+      <div class="subject locked" data-year="3">Seminarios de profundización</div>
+      <div class="subject locked" data-year="3">Control de Calidad</div>
+      <div class="subject locked" data-year="3">Gestión de Calidad</div>
+    </div>
+  </div>
+
+  <button id="reset">Reiniciar Malla</button>
+  <div id="mensaje"></div>
+
+  <script>
+    const subjects = document.querySelectorAll('.subject');
+    const contador = document.getElementById('contador');
+    const mensaje = document.getElementById('mensaje');
+    let total = subjects.length;
+
+    function saveProgress() {
+      const progress = {};
+      subjects.forEach(subj => {
+        progress[subj.textContent] = subj.classList.contains('approved');
+      });
+      localStorage.setItem('mallaProgress', JSON.stringify(progress));
+    }
+
+    function loadProgress() {
+      const data = JSON.parse(localStorage.getItem('mallaProgress') || '{}');
+      subjects.forEach(subj => {
+        if (data[subj.textContent]) {
+          subj.classList.add('approved');
+        }
+      });
+      updateLocks();
+      updateCounter();
+    }
+
+    function updateCounter() {
+      let approved = document.querySelectorAll('.subject.approved').length;
+      contador.textContent = `Aprobadas: ${approved} / ${total}`;
+    }
+
+    function updateLocks() {
+      const year1Approved = document.querySelectorAll('.subject[data-year="1"].approved').length === document.querySelectorAll('.subject[data-year="1"]').length;
+      const year2Approved = document.querySelectorAll('.subject[data-year="2"].approved').length === document.querySelectorAll('.subject[data-year="2"]').length;
+
+      if (year1Approved) {
+        document.querySelectorAll('.subject[data-year="2"]').forEach(s => s.classList.remove('locked'));
+        if (!localStorage.getItem('year1Done')) {
+          mensaje.textContent = "¡Felicidades! Completaste el primer año 🎉";
+          localStorage.setItem('year1Done', true);
+        }
+      }
+      if (year2Approved) {
+        document.querySelectorAll('.subject[data-year="3"]').forEach(s => s.classList.remove('locked'));
+        if (!localStorage.getItem('year2Done')) {
+          mensaje.textContent = "¡Muy bien! Segundo año terminado 💪";
+          localStorage.setItem('year2Done', true);
+        }
+      }
+      if (document.querySelectorAll('.subject[data-year="3"].approved').length === document.querySelectorAll('.subject[data-year="3"]').length) {
+        mensaje.textContent = "¡Carrera finalizada! 🏆";
+      }
+    }
+
+    subjects.forEach(subj => {
+      subj.addEventListener('click', () => {
+        if (!subj.classList.contains('locked')) {
+          subj.classList.toggle('approved');
+          saveProgress();
+          updateCounter();
+          updateLocks();
+        }
+      });
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      if (confirm("¿Está seguro de borrar todo el proceso marcado?")) {
+        localStorage.clear();
+        subjects.forEach(s => s.classList.remove('approved'));
+        subjects.forEach(s => {
+          if (s.dataset.year !== "1") s.classList.add('locked');
+        });
+        updateCounter();
+        mensaje.textContent = "";
+      }
+    });
+
+    loadProgress();
+  </script>
+</body>
+</html>
